@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GrimBound - AI Fraud Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        body.dark {
+            background-color: #121212 !important;
+            color: white;
+        }
+
+        body.dark .card {
+            background-color: #1e1e1e;
+            color: white;
+        }
+
+        body.dark .alert {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🛡️ GrimBound - AI Fraud Detection</h2>
+        <div>
+            <button class="btn btn-outline-secondary btn-sm" onclick="toggleTheme()">Light / Dark</button>
+            <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+            <a href="/change-password" class="btn btn-outline-primary btn-sm">Change Password</a>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="alert alert-info text-center" style="display:none;">
+        Transaction analyzed successfully.
+    </div>
+
+    <div class="card shadow p-4">
+
+        <h4 class="mb-3">Transaction Analysis</h4>
+
+        <form method="POST" action="/dashboard">
+
+            <div class="mb-3">
+                <label class="form-label">Transaction Amount</label>
+                <input type="number" step="0.01" name="Amount" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">V14</label>
+                <input type="number" step="0.01" name="V14" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">V12</label>
+                <input type="number" step="0.01" name="V12" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">V10</label>
+                <input type="number" step="0.01" name="V10" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">V17</label>
+                <input type="number" step="0.01" name="V17" class="form-control" required>
+            </div>
+
+            <button class="btn btn-primary w-100">Analyze Transaction</button>
+        </form>
+
+        {% if trust_score is not none %}
+        <hr>
+
+        <h3 class="text-center mt-4">Final Risk Score</h3>
+
+        <h1 class="fw-bold text-center
+            {% if trust_score < 50 %}
+                text-danger
+            {% else %}
+                text-success
+            {% endif %}
+        ">
+            {{ trust_score }}%
+        </h1>
+
+        <div class="alert 
+            {% if trust_score < 50 %}
+                alert-danger
+            {% else %}
+                alert-success
+            {% endif %}
+            text-center">
+            {{ risk_message }}
+        </div>
+
+        <button class="btn btn-secondary mt-3 w-100" onclick="exportPDF()">Export Report (PDF)</button>
+
+        <p class="text-muted text-center mt-3">
+            Powered by Hybrid AI Model (40% Rule Engine + 60% Isolation Forest)
+        </p>
+
+        <script>
+            document.getElementById("notification").style.display = "block";
+        </script>
+
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+}
+
+function exportPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    let y = 20;
+
+    doc.setFontSize(18);
+    doc.text("GrimBound - Fraud Detection Report", 20, y);
+
+    y += 15;
+    doc.setFontSize(12);
+    doc.text("Transaction Details:", 20, y);
+
+    y += 10;
+    doc.text("Amount: " + document.querySelector('[name="Amount"]').value, 20, y);
+
+    y += 8;
+    doc.text("V14: " + document.querySelector('[name="V14"]').value, 20, y);
+
+    y += 8;
+    doc.text("V12: " + document.querySelector('[name="V12"]').value, 20, y);
+
+    y += 8;
+    doc.text("V10: " + document.querySelector('[name="V10"]').value, 20, y);
+
+    y += 8;
+    doc.text("V17: " + document.querySelector('[name="V17"]').value, 20, y);
+
+    y += 15;
+    doc.setFontSize(14);
+    doc.text("Final Risk Score: {{ trust_score }}%", 20, y);
+
+    y += 10;
+    doc.text("Risk Classification: {{ risk_message }}", 20, y);
+
+    y += 15;
+    doc.setFontSize(10);
+    doc.text("Hybrid AI Model Used:", 20, y);
+
+    y += 8;
+    doc.text("- 40% Rule-Based Risk Scoring", 25, y);
+
+    y += 8;
+    doc.text("- 60% Isolation Forest Anomaly Detection", 25, y);
+
+    y += 15;
+    doc.text("Confidence Level: {{ 100 - trust_score if trust_score is not none else '' }}%", 20, y);
+
+    doc.save("GrimBound_Fraud_Report.pdf");
+}
+
+</script>
+
+</body>
+</html>
